@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avisos</title>
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#2b2622;--muted:#8a8178;--acc:#d9692c;--line:#eadfce;--ok:#4c9a6a}
+*{box-sizing:border-box}
+body{margin:0;background:#faf6ef;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);display:flex;justify-content:center}
+#app{width:100%;max-width:520px;min-height:100vh;background:var(--bg);position:relative;padding:0 14px 110px}
+h1{font-size:22px;margin:18px 0 4px}h2{font-size:15px;margin:18px 0 8px;color:var(--muted);font-weight:600}
+.top{display:flex;align-items:center;gap:8px;padding:14px 0 4px}
+.back{border:0;background:#fff;border-radius:12px;padding:8px 12px;font-size:16px;box-shadow:0 1px 2px #0002}
+.ttl{font-size:20px;font-weight:700;flex:1}
+.grid{display:flex;flex-direction:column;gap:8px}
+.gc{border:0;border-radius:14px;padding:9px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);box-shadow:0 1px 2px #0002;width:100%}
+.gc .tx{display:flex;flex-direction:column}
+.gc .ic{font-size:22px;line-height:1}.gc .nm{font-weight:700;font-size:16px}.gc .ct{font-size:11.5px;opacity:.72;margin-top:1px}
+.gc.add{background:transparent;border:2px dashed #c9bda9;box-shadow:none;color:var(--muted)}
+.ord{display:flex;gap:5px}.ord button{border:0;background:#fffa;border-radius:9px;width:34px;height:34px;font-size:15px;cursor:pointer}.gc.hid{opacity:.7;cursor:default}.info{border:0;background:#fff;border-radius:50%;width:32px;height:32px;font-size:17px;box-shadow:0 1px 2px #0003;cursor:pointer;flex:none;color:var(--acc);font-weight:700}.help li{margin:7px 0;line-height:1.4}.help ul{padding-left:20px;margin:8px 0}.card.off{opacity:.5}.chev{color:var(--muted);font-size:18px}
+.card{background:var(--card);border-radius:16px;padding:12px;margin:8px 0;box-shadow:0 1px 3px #0001;display:flex;align-items:center;gap:10px}
+.card.btn{cursor:pointer}
+.card .mid{flex:1;min-width:0}.card .t{font-weight:650;font-size:15px}.card .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;background:#f0e6d6;border-radius:8px;padding:1px 7px;font-size:11px;margin-left:6px;color:#6b5d4a}
+.sw{width:46px;height:26px;border-radius:13px;border:0;background:#cfc6b8;position:relative;flex:none;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:23px}
+.pri{border:0;background:var(--acc);color:#fff;font-weight:700;border-radius:14px;padding:12px 16px;font-size:15px;cursor:pointer}
+.sec{border:0;background:#efe5d3;color:var(--ink);border-radius:14px;padding:12px 16px;font-size:15px;cursor:pointer}
+.dng{border:0;background:#f5d9d3;color:#9a2d1a;border-radius:14px;padding:12px 16px;font-size:15px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fab{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));display:flex;gap:8px;z-index:5}
+.fab button{flex:1}
+select,input[type=text],input[type=number],input[type=time],input[type=date]{width:100%;font-size:15px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 11px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tabs{display:flex;background:#efe5d3;border-radius:14px;padding:4px;margin:10px 0}
+.tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:11px;font-size:14px;cursor:pointer}
+.tabs button.on{background:#fff;font-weight:700}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 24px}
+.ring{position:fixed;inset:0;background:linear-gradient(#2b2622,#5a3a28);color:#fff;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.ring .big{font-size:64px;animation:sh .6s infinite alternate}
+@keyframes sh{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.ring button{width:100%;max-width:320px;font-size:18px;padding:15px;border-radius:16px;border:0;cursor:pointer}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45}
+.est{background:#fff3df;border-radius:12px;padding:10px;font-size:13px;margin:8px 0;line-height:1.5}
+.hist{font-size:13.5px}.hist .h{padding:8px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#2b2622;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;z-index:40}
+.icons{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.icons button{font-size:22px;padding:6px 0;border-radius:10px;border:2px solid transparent;background:#fff;cursor:pointer}.icons button.on{border-color:var(--acc)}
+.cols{display:flex;gap:8px;flex-wrap:wrap}.cols button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}.cols button.on{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  'use strict';
+  var uid = 100;
+  function nid() { return 'i' + Date.now().toString(36) + (uid++); }
+  var ICONS = ['💊','🚗','💉','⏰','🩺','🐾','💳','🪪','🏠','🎂','🪴','📚','🏋️','🍽️','🧴','🔧','✈️','🎓','👶','🧾','🛒','📞'];
+  var COLORS = ['#f4c7a1','#cfe3d4','#cfe0f2','#f2d3d8','#e8dcc2','#dccdf0','#f7e3a3','#c9e7e6'];
+  var SOUNDS = [];
+  var A = window.Android || null;
+  function nat(fn, def) { try { if (A && A[fn]) { var r = A[fn].apply(A, Array.prototype.slice.call(arguments, 2)); return r; } } catch (e) { } return def; }
+  try { SOUNDS = JSON.parse(nat('listSounds', '[]')); } catch (e) { SOUNDS = []; }
+  function soundName(u) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].uri === u) return SOUNDS[i].title; return ''; }
+  function soundOpts(sel, blank) { return '<option value="">' + esc(blank) + '</option>' + SOUNDS.map(function (s) { return '<option value="' + esc(s.uri) + '"' + (s.uri === sel ? ' selected' : '') + '>' + esc(s.title) + '</option>'; }).join(''); }
+  function iso(ms) { var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function monthsFrom(ms, n) { var d = new Date(ms); d.setMonth(d.getMonth() + Math.max(1, n)); d.setHours(9, 0, 0, 0); return d.getTime(); }
+  var DN = ['L','M','X','J','V','S','D'];
+  var TYPES = { fixed: 'Hora fija', every: 'Cada X horas', due: 'Fecha de vencimiento', km: 'Por kilometraje' };
+
+  function al(o) { var b = { id: nid(), created: Date.now(), nextCheck: 0, title: '', type: 'fixed', time: '08:00', days: [0,1,2,3,4,5,6], every: 8, start: '08:00', durDays: 0, date: '', lead: '30, 7, 1', kmLast: 0, kmNow: 0, kmNext: 0, dateLast: iso(Date.now()), checkMonths: 1, sound: '', snooze: 10, times: 0, on: true }; for (var k in o) b[k] = o[k]; return b; }
+  function sub(o) { var b = { id: nid(), name: '', person: '', sound: '', active: true, alarms: [], history: [] }; for (var k in o) b[k] = o[k]; return b; }
+
+  function P(id, name, icon, ci, hidden) { return { id: id, name: name, icon: icon, color: COLORS[ci], sound: '', custom: false, hidden: !!hidden, subs: [] }; }
+  var groups = [P('g1', 'Remedios', '💊', 0), P('g2', 'Automóvil', '🚗', 2), P('g3', 'Vacunas', '💉', 3), P('g4', 'Despertar y rutinas', '⏰', 6), P('g5', 'Citas médicas', '🩺', 1), P('g6', 'Mascotas', '🐾', 4), P('g7', 'Cuentas y pagos', '💳', 7), P('g8', 'Documentos y trámites', '🪪', 5), P('g9', 'Hogar', '🏠', 0, true), P('g10', 'Cumpleaños', '🎂', 3, true)];
+  try { var saved = JSON.parse(localStorage.getItem('avisos:v1') || 'null'); if (saved && saved.groups) { groups = saved.groups; uid = Math.max(uid, saved.uid || 100); } } catch (e) { }
+  function save() { try { localStorage.setItem('avisos:v1', JSON.stringify({ groups: groups, uid: uid })); } catch (e) { } }
+
+  var S = { view: 'home', gid: null, sid: null, tab: 'avisos', showDone: false, edit: null, newSub: null, newGroup: null, quick: null, next: {}, perm: null, lastSave: 0, ordG: false, ordS: false, help: false, showHidden: false, toast: '' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function G(id) { for (var i = 0; i < groups.length; i++) if (groups[i].id === id) return groups[i]; return null; }
+  function SB(g, id) { for (var i = 0; i < g.subs.length; i++) if (g.subs[i].id === id) return g.subs[i]; return null; }
+  function activeCount(g) { var n = 0; g.subs.forEach(function (s) { if (s.active) s.alarms.forEach(function (a) { if (a.on) n++; }); }); return n; }
+  function fmtKm(n) { return Number(n).toLocaleString('es-CL'); }
+  function daysTxt(d) { if (d.length === 7) return 'todos los días'; if (d.length === 5 && d.indexOf(5) < 0 && d.indexOf(6) < 0) return 'lunes a viernes'; if (d.length === 2 && d.indexOf(5) >= 0 && d.indexOf(6) >= 0) return 'fin de semana'; return d.slice().sort().map(function (i) { return DN[i]; }).join(' '); }
+  function describe(a) {
+    if (a.type === 'fixed') return a.time + ' · ' + daysTxt(a.days);
+    if (a.type === 'every') return 'Cada ' + a.every + ' h desde las ' + a.start + (a.durDays ? ' · por ' + a.durDays + ' días' : ' · sin fin');
+    if (a.type === 'due') return 'Vence ' + (a.date || 'sin fecha') + ' · avisa ' + a.lead + ' días antes';
+    return 'Cambio a los ' + fmtKm(a.kmNext) + ' km · revisar cada ' + a.checkMonths + ' mes(es)';
+  }
+  function snoozeTxt(a) { return 'Posponer ' + a.snooze + ' min, ' + (a.times ? a.times + ' veces' : 'sin límite'); }
+  function kmEstimate(a) {
+    var months = Math.max(1, (Date.now() - new Date((a.dateLast || iso(Date.now())) + 'T00:00:00').getTime()) / 2629800000);
+    var rate = Math.max(0, (a.kmNow - a.kmLast)) / months;
+    var left = a.kmNext - a.kmNow;
+    var mleft = rate > 0 ? left / rate : 0;
+    return '<div class="est">Último cambio: <b>' + fmtKm(a.kmLast) + ' km</b><br>Kilometraje anotado: <b>' + fmtKm(a.kmNow) + ' km</b><br>Faltan <b>' + fmtKm(Math.max(0, left)) + ' km</b> para el cambio. A tu ritmo (~' + fmtKm(Math.round(rate)) + ' km/mes) serían unos <b>' + mleft.toFixed(1).replace('.', ',') + ' meses</b>.<br><span class="note">Cuando suene el aviso, anotas el kilometraje y decides: "avísame en 1 mes" o "ya lo cambié".</span></div>';
+  }
+
+  function render() {
+    var h = '';
+    if (S.view === 'home') h = vHome();
+    else if (S.view === 'group') h = vGroup();
+    else if (S.view === 'sub') h = vSub();
+    else if (S.view === 'newgroup') h = vNewGroup();
+    h += '<div class="fab"><button class="sec" data-a="test">🔔 Probar alarma (10 s)</button></div>';
+    if (S.help) h += vHelp();
+    if (S.quick) h += vQuick();
+    if (S.edit) h += vEdit();
+    if (S.toast) h += '<div class="toast">' + esc(S.toast) + '</div>';
+    document.getElementById('app').innerHTML = h;
+  }
+
+  function vHome() {
+    var next = [], offs = [];
+    groups.forEach(function (g) { g.subs.forEach(function (s) { s.alarms.forEach(function (a) {
+      var o = { on: a.on && s.active, gid: g.id, sid: s.id, aid: a.id, txt: g.icon + ' ' + a.title + ' · ' + s.name };
+      var ms = S.next[a.id];
+      if (o.on && ms) { o.ms = ms; next.push(o); } else if (s.active || a.on) offs.push(o);
+    }); }); });
+    next.sort(function (x, y) { return x.ms - y.ms; });
+    next = next.slice(0, 5); offs = offs.slice(0, 2);
+    next = next.map(function (n) { n.t = whenTxt(n.ms); return n; }).concat(offs.map(function (n) { n.t = '—'; return n; }));
+    var h = '<div class="row" style="justify-content:space-between"><h1>Mis avisos</h1><button class="info" data-a="help" aria-label="Información">i</button></div><div class="note">Toca un grupo para ver sus subgrupos y avisos.</div>';
+    h += permBanner();
+    h += '<h2>Próximos avisos (toca uno para verlo o desactivarlo)</h2>';
+    if (!next.length) h += '<div class="note">Aún no hay avisos. Abre un grupo, crea un subgrupo y agrega tu primer aviso.</div>';
+    next.forEach(function (n) { h += '<div class="card btn' + (n.on ? '' : ' off') + '" data-a="openQ" data-gid="' + n.gid + '" data-sid="' + n.sid + '" data-aid="' + n.aid + '"><b>' + n.t + '</b><div class="mid">' + esc(n.txt) + (n.on ? '' : '<span class="tag">desactivado</span>') + '</div><span class="chev">›</span></div>'; });
+    var vis = groups.filter(function (g) { return !g.hidden; }), hid = groups.filter(function (g) { return g.hidden; });
+    h += '<div class="row" style="justify-content:space-between"><h2 style="margin:18px 0 8px">Grupos</h2><button class="' + (S.ordG ? 'pri' : 'sec') + '" style="padding:8px 14px" data-a="ordG">' + (S.ordG ? 'Listo' : 'Editar') + '</button></div>';
+    if (S.ordG) h += '<div class="note" style="margin-bottom:8px">Usa ▲▼ para mover y 👁 para ocultar. Ocultar solo esconde el botón; los avisos siguen sonando.</div>';
+    h += '<div class="grid">';
+    vis.forEach(function (g) {
+      var tx = '<span class="tx"><span class="nm">' + esc(g.name) + '</span><span class="ct">' + activeCount(g) + ' avisos activos · ' + g.subs.length + ' subgrupos</span></span>';
+      if (S.ordG) h += '<div class="gc" style="background:' + g.color + '; cursor:default">' + tx + '<span class="ord"><button data-a="gUp" data-gid="' + g.id + '">▲</button><button data-a="gDown" data-gid="' + g.id + '">▼</button><button data-a="gHide" data-gid="' + g.id + '" title="Ocultar">👁</button></span><span class="ic">' + g.icon + '</span></div>';
+      else h += '<button class="gc" style="background:' + g.color + '" data-a="openG" data-gid="' + g.id + '">' + tx + '<span class="ic">' + g.icon + '</span></button>';
+    });
+    h += '<button class="gc add" data-a="newG"><span class="tx"><span class="nm">Crear mi grupo</span></span><span class="ic">➕</span></button></div>';
+    if (hid.length) {
+      h += '<button class="sec" style="width:100%;margin-top:12px" data-a="togHidden">' + (S.showHidden ? '－' : '＋') + ' Grupos ocultos (' + hid.length + ')</button>';
+      if (S.showHidden) { h += '<div class="grid" style="margin-top:8px">'; hid.forEach(function (g) { h += '<div class="gc hid" style="background:' + g.color + '"><span class="tx"><span class="nm">' + esc(g.name) + '</span><span class="ct">Oculto</span></span><span class="ord"><button data-a="gShow" data-gid="' + g.id + '" style="width:auto;padding:0 10px">Mostrar</button></span><span class="ic">' + g.icon + '</span></div>'; }); h += '</div>'; }
+    }
+    return h;
+  }
+
+  function vGroup() {
+    var g = G(S.gid);
+    var h = '<div class="top"><button class="back" data-a="home">←</button><span class="ttl">' + g.icon + ' ' + esc(g.name) + '</span><button class="info" data-a="help" aria-label="Información">i</button></div>';
+    h += '<label>Sonido del grupo</label><select data-f="g.sound">' + soundOpts(g.sound, 'Predeterminado del teléfono') + '</select>';
+    h += '<div class="row" style="justify-content:space-between"><h2 style="margin:18px 0 8px">Subgrupos</h2>' + (g.subs.filter(function (x) { return x.active; }).length > 1 ? '<button class="' + (S.ordS ? 'pri' : 'sec') + '" style="padding:8px 14px" data-a="ordS">' + (S.ordS ? 'Listo' : 'Editar') + '</button>' : '') + '</div>';
+    if (S.ordS) h += '<div class="note" style="margin-bottom:6px">Usa ▲▼ para mover. Los terminados siempre quedan al final.</div>';
+    var act = g.subs.filter(function (s) { return s.active; }), done = g.subs.filter(function (s) { return !s.active; });
+    if (!act.length) h += '<div class="note">Aún no hay subgrupos. Crea el primero abajo.</div>';
+    act.forEach(function (s) { h += subCard(g, s, S.ordS); });
+    if (S.newSub) {
+      h += '<div class="card" style="display:block"><label>Nombre del subgrupo</label><input type="text" data-f="ns.name" value="' + esc(S.newSub.name) + '" placeholder="Ej: Resfriado">' +
+        '<label>¿Para quién? (opcional)</label><input type="text" data-f="ns.person" value="' + esc(S.newSub.person) + '" placeholder="Ej: Yo, Mamá, Hijo">' +
+        '<div class="row" style="margin-top:12px"><button class="pri" data-a="saveSub">Crear</button><button class="sec" data-a="cancelSub">Cancelar</button></div></div>';
+    } else h += '<button class="sec" style="width:100%;margin-top:6px" data-a="addSub">＋ Subgrupo</button>';
+    if (done.length) {
+      h += '<h2><span style="cursor:pointer" data-a="togDone">' + (S.showDone ? '▾' : '▸') + ' Terminados (' + done.length + ')</span></h2>';
+      if (S.showDone) { done.forEach(function (s) { h += subCard(g, s); }); h += '<div class="note">Los terminados quedan al final y conservan su historial.</div>'; }
+    }
+    if (g.custom) h += '<button class="dng" style="width:100%;margin-top:22px" data-a="delG">Eliminar este grupo</button>';
+    return h;
+  }
+  function subCard(g, s, ord) {
+    var n = s.alarms.filter(function (a) { return a.on; }).length;
+    if (ord && s.active) return '<div class="card"><div class="mid"><div class="t">' + esc(s.name) + (s.person ? '<span class="tag">' + esc(s.person) + '</span>' : '') + '</div><div class="s">' + n + ' avisos activos</div></div><span class="ord"><button data-a="sUp" data-sid="' + s.id + '">▲</button><button data-a="sDown" data-sid="' + s.id + '">▼</button></span></div>';
+    return '<div class="card btn" data-a="openS" data-sid="' + s.id + '"><div class="mid"><div class="t">' + esc(s.name) + (s.person ? '<span class="tag">' + esc(s.person) + '</span>' : '') + '</div><div class="s">' + n + ' avisos activos · sonido: ' + (s.sound ? (soundName(s.sound) || 'elegido') : 'igual que el grupo') + '</div></div><button class="sw' + (s.active ? ' on' : '') + '" data-a="togSub" data-sid="' + s.id + '" aria-label="activar o terminar"></button></div>';
+  }
+
+  function vSub() {
+    var g = G(S.gid), s = SB(g, S.sid);
+    var h = '<div class="top"><button class="back" data-a="backG">←</button><span class="ttl">' + g.icon + ' ' + esc(s.name) + '</span><button class="info" data-a="help" aria-label="Información">i</button><button class="sw' + (s.active ? ' on' : '') + '" data-a="togSubIn" aria-label="activo"></button></div>';
+    h += '<div class="note">' + (s.active ? 'Activo' : 'Terminado: pasó al final de la lista del grupo. El historial se conserva.') + '</div>';
+    h += '<label>¿Para quién?</label><input type="text" data-f="s.person" value="' + esc(s.person) + '">';
+    h += '<label>Sonido de este subgrupo</label><select data-f="s.sound">' + soundOpts(s.sound, 'Igual que el grupo (' + (soundName(g.sound) || 'predeterminado') + ')') + '</select>';
+    h += '<div class="tabs"><button class="' + (S.tab === 'avisos' ? 'on' : '') + '" data-a="tab" data-v="avisos">Avisos</button><button class="' + (S.tab === 'hist' ? 'on' : '') + '" data-a="tab" data-v="hist">Historial</button></div>';
+    if (S.tab === 'avisos') {
+      s.alarms.forEach(function (a) {
+        h += '<div class="card"><div class="mid" data-a="editA" data-aid="' + a.id + '" style="cursor:pointer"><div class="t">' + esc(a.title || '(sin título)') + '</div><div class="s">' + TYPES[a.type] + ' · ' + describe(a) + '</div><div class="s">' + snoozeTxt(a) + '</div></div><button class="sw' + (a.on ? ' on' : '') + '" data-a="togA" data-aid="' + a.id + '"></button></div>';
+        if (a.type === 'km') h += kmEstimate(a);
+      });
+      h += '<button class="pri" style="width:100%;margin-top:6px" data-a="addA">＋ Aviso</button>';
+    } else {
+      h += '<div class="hist">';
+      if (!s.history.length) h += '<div class="note">Todavía no hay registros. Cuando suene un aviso y marques Tomé, Hecho u Omití, aparecerá aquí.</div>';
+      s.history.forEach(function (e) { h += '<div class="h"><b>' + esc(e.t) + '</b> · ' + esc(e.n) + '<br>' + esc(e.a) + '</div>'; });
+      h += '</div><button class="sec" style="width:100%;margin-top:12px" data-a="exp">Exportar para el médico (PDF)</button><div class="note" style="margin-top:6px">En la app real: PDF o texto con medicamento, horas y fechas.</div>';
+    }
+    return h;
+  }
+
+  function vNewGroup() {
+    var n = S.newGroup;
+    var h = '<div class="top"><button class="back" data-a="home">←</button><span class="ttl">Crear mi grupo</span><button class="info" data-a="help" aria-label="Información">i</button></div>';
+    h += '<label>Nombre</label><input type="text" data-f="ng.name" value="' + esc(n.name) + '" placeholder="Ej: Plantas, Estudios, Mi negocio">';
+    h += '<label>Ícono</label><div class="icons">' + ICONS.map(function (i) { return '<button class="' + (n.icon === i ? 'on' : '') + '" data-a="pickIcon" data-v="' + i + '">' + i + '</button>'; }).join('') + '</div>';
+    h += '<label>Color</label><div class="cols">' + COLORS.map(function (c) { return '<button class="' + (n.color === c ? 'on' : '') + '" style="background:' + c + '" data-a="pickColor" data-v="' + c + '"></button>'; }).join('') + '</div>';
+    h += '<label>Sonido del grupo</label><select data-f="ng.sound">' + soundOpts(n.sound, 'Predeterminado del teléfono') + '</select>';
+    h += '<div class="gc" style="background:' + n.color + ';margin-top:16px;pointer-events:none"><span class="tx"><span class="nm">' + esc(n.name || 'Mi grupo') + '</span><span class="ct">0 avisos activos</span></span><span class="ic">' + n.icon + '</span></div>';
+    h += '<div class="row" style="margin-top:16px"><button class="pri" data-a="saveG">Crear grupo</button><button class="sec" data-a="home">Cancelar</button></div>';
+    return h;
+  }
+
+  function vEdit() {
+    var a = S.edit.a;
+    var h = '<div class="modal"><div class="sheet"><div class="ttl" style="font-size:18px;font-weight:700">' + (S.edit.aid ? 'Editar aviso' : 'Nuevo aviso') + '</div>';
+    h += '<label>Título</label><input type="text" data-f="e.title" value="' + esc(a.title) + '" placeholder="Ej: Pastilla de la mañana">';
+    h += '<label>¿Cómo suena?</label><select data-f="e.type" data-r="1">' + Object.keys(TYPES).map(function (k) { return '<option value="' + k + '"' + (k === a.type ? ' selected' : '') + '>' + TYPES[k] + '</option>'; }).join('') + '</select>';
+    if (a.type === 'fixed') {
+      h += '<label>Hora</label><input type="time" data-f="e.time" value="' + a.time + '"><label>Días</label><div class="chips">' + DN.map(function (d, i) { return '<button class="chip' + (a.days.indexOf(i) >= 0 ? ' on' : '') + '" data-a="day" data-v="' + i + '">' + d + '</button>'; }).join('') + '</div>';
+    } else if (a.type === 'every') {
+      h += '<label>Cada cuántas horas</label><input type="number" min="1" data-n="1" data-f="e.every" value="' + a.every + '"><label>Primera hora del día</label><input type="time" data-f="e.start" value="' + a.start + '"><label>Duración en días (0 = sin fin)</label><input type="number" min="0" data-n="1" data-f="e.durDays" value="' + a.durDays + '"><div class="note">Con duración, el subgrupo se termina solo y pasa al final con su historial.</div>';
+    } else if (a.type === 'due') {
+      h += '<label>Fecha de vencimiento</label><input type="date" data-f="e.date" value="' + a.date + '"><label>Avisar cuántos días antes</label><input type="text" data-f="e.lead" value="' + esc(a.lead) + '">';
+    } else {
+      h += '<label>Km del último cambio</label><input type="number" data-n="1" data-f="e.kmLast" value="' + a.kmLast + '"><label>Fecha del último cambio</label><input type="date" data-f="e.dateLast" value="' + a.dateLast + '"><label>Km objetivo del próximo cambio</label><input type="number" data-n="1" data-f="e.kmNext" value="' + a.kmNext + '"><label>Km actual (lo anotas tú)</label><input type="number" data-n="1" data-f="e.kmNow" value="' + a.kmNow + '"><label>Revisar cada cuántos meses</label><input type="number" min="1" data-n="1" data-f="e.checkMonths" value="' + a.checkMonths + '">';
+    }
+    h += '<label>Sonido de este aviso</label><select data-f="e.sound">' + soundOpts(a.sound, 'Igual que el subgrupo') + '</select>';
+    h += '<label>Posponer (minutos)</label><input type="number" min="1" data-n="1" data-f="e.snooze" value="' + a.snooze + '"><label>Cuántas veces (0 = sin límite)</label><input type="number" min="0" data-n="1" data-f="e.times" value="' + a.times + '">';
+    h += '<div class="row" style="margin-top:16px"><button class="pri" data-a="saveA">Guardar</button><button class="sec" data-a="cancelA">Cancelar</button>' + (S.edit.aid ? '<button class="dng" data-a="delA">Borrar</button>' : '') + '</div></div></div>';
+    return h;
+  }
+
+  function vHelp() {
+    var T = {
+      home: ['Pantalla principal', ['Toca un <b>grupo</b> para ver sus subgrupos y avisos.', 'En <b>Próximos avisos</b>, toca uno para activarlo o desactivarlo sin buscarlo en los grupos.', '<b>Editar</b> (junto a Grupos): mueve los grupos con ▲▼ y ocúltalos con 👁. Los ocultos están en "＋ Grupos ocultos"; ahí los puedes mostrar de nuevo.', '<b>Crear mi grupo</b>: elige nombre, ícono y color.', 'Ocultar un grupo solo esconde su botón: sus avisos siguen sonando.', '🔔 <b>Probar alarma</b> hace sonar un aviso de prueba en 10 segundos, para que compruebes el sonido con la pantalla apagada.']],
+      group: ['Dentro de un grupo', ['Un <b>subgrupo</b> es una lista de avisos de una misma cosa (ej: Resfriado). Tócalo para abrirlo.', 'El <b>interruptor</b> del subgrupo lo termina o lo reactiva. Los terminados quedan al final y guardan su historial.', '<b>Editar</b> (junto a Subgrupos): mueve los subgrupos con ▲▼.', 'El <b>sonido del grupo</b> se usa en todo el grupo, salvo que un subgrupo o aviso tenga el suyo.']],
+      sub: ['Dentro de un subgrupo', ['<b>＋ Aviso</b> crea un aviso. Tipos: hora fija, cada X horas, fecha de vencimiento o kilometraje.', 'Toca un aviso para editarlo; su interruptor lo activa o desactiva.', 'Los avisos se ordenan solos por hora.', '<b>Posponer</b>: cuando suena, puedes posponer los minutos que definas, sin límite o con límite de veces.', 'La pestaña <b>Historial</b> guarda si tomaste, hiciste u omitiste cada aviso.']],
+      newgroup: ['Crear mi grupo', ['Escribe un nombre, elige ícono y color, y toca <b>Crear grupo</b>.', 'Después entra al grupo y crea sus subgrupos.']]
+    };
+    var t = T[S.view] || T.home;
+    return '<div class="modal" data-a="closeHelp"><div class="sheet help" data-a="noop"><div class="ttl" style="font-size:18px;font-weight:700">ⓘ ' + t[0] + '</div><ul>' + t[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><button class="pri" style="width:100%" data-a="closeHelp">Entendido</button></div></div>';
+  }
+  function qFind() {
+    var g = G(S.quick.gid), s = g && SB(g, S.quick.sid), a = null;
+    if (s) s.alarms.forEach(function (q) { if (q.id === S.quick.aid) a = q; });
+    return { g: g, s: s, a: a };
+  }
+  function vQuick() {
+    var q = qFind(); if (!q.a) return '';
+    return '<div class="modal" data-a="closeQ"><div class="sheet" data-a="noop"><div class="note">' + q.g.icon + ' ' + esc(q.g.name) + ' › ' + esc(q.s.name) + '</div>' +
+      '<div style="font-size:20px;font-weight:700;margin:6px 0">' + esc(q.a.title) + '</div><div class="s note">' + TYPES[q.a.type] + ' · ' + describe(q.a) + '<br>' + snoozeTxt(q.a) + '</div>' +
+      '<div class="card" style="margin-top:14px"><div class="mid t">' + (q.a.on ? 'Aviso activado' : 'Aviso desactivado') + '</div><button class="sw' + (q.a.on ? ' on' : '') + '" data-a="qTog"></button></div>' +
+      '<div class="row" style="margin-top:12px"><button class="sec" data-a="qEdit">Editar</button><button class="sec" data-a="qSub">Ver subgrupo</button><button class="pri" data-a="closeQ">Listo</button></div></div></div>';
+  }
+
+  function whenTxt(ms) {
+    var d = new Date(ms), t = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    var a = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(), b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var diff = Math.round((b - a) / 86400000);
+    if (diff <= 0) return 'Hoy ' + hm; if (diff === 1) return 'Mañana ' + hm;
+    var dn = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getDay()];
+    return dn + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hm;
+  }
+  function permBanner() {
+    var p = S.perm, h = '';
+    if (!p) return h;
+    if (p.notif === false) h += '<div class="est">⚠️ Las notificaciones están apagadas: los avisos no sonarán.<br><button class="pri" style="margin-top:8px" data-a="permNotif">Activar notificaciones</button></div>';
+    if (p.fsi === false) h += '<div class="est">⚠️ Para que el aviso aparezca sobre la pantalla bloqueada, permite "Notificaciones a pantalla completa".<br><button class="pri" style="margin-top:8px" data-a="permFsi">Permitir</button></div>';
+    return h;
+  }
+  function exportTxt() {
+    var g = G(S.gid), s = g && SB(g, S.sid); if (!s) return;
+    var t = 'Historial: ' + g.name + ' › ' + s.name + (s.person ? ' (' + s.person + ')' : '') + '\n\n' + s.history.map(function (e) { return e.t + ' · ' + e.n + ' · ' + e.a; }).join('\n');
+    try { if (navigator.share) { navigator.share({ title: 'Historial', text: t }); return; } } catch (e) { }
+    try { navigator.clipboard.writeText(t); toast('Historial copiado'); } catch (e) { toast('No se pudo copiar'); }
+  }
+  function fmtStamp(ms) {
+    var d = new Date(ms), t = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (d.toDateString() === t.toDateString()) return 'Hoy ' + hm;
+    var y = new Date(t.getTime() - 86400000); if (d.toDateString() === y.toDateString()) return 'Ayer ' + hm;
+    return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hm;
+  }
+  function resolveSound(g, s, a) { return a.sound || s.sound || g.sound || ''; }
+  function buildPayload() {
+    var out = [];
+    groups.forEach(function (g) { g.subs.forEach(function (s) { s.alarms.forEach(function (a) {
+      out.push({ id: a.id, title: a.title || 'Aviso', where: g.icon + ' ' + g.name + ' › ' + s.name + (s.person ? ' (' + s.person + ')' : ''), type: a.type, time: a.time, days: a.days, every: a.every, start: a.start, durDays: a.durDays, created: a.created, date: a.date, lead: a.lead, checkMonths: a.checkMonths, nextCheck: a.nextCheck || 0, snooze: a.snooze, times: a.times, sound: resolveSound(g, s, a), on: !!(a.on && s.active) });
+    }); }); });
+    return out;
+  }
+  function persist() {
+    save();
+    if (!A) return;
+    nat('sync', null, JSON.stringify(buildPayload()));
+    try { S.next = JSON.parse(nat('getNext', '{}')); } catch (e) { S.next = {}; }
+  }
+  function arm(a) {
+    if (a.type === 'every') a.created = Date.now();
+    if (a.type === 'km') a.nextCheck = monthsFrom(Date.now(), a.checkMonths);
+  }
+  function findAlarm(id) {
+    for (var i = 0; i < groups.length; i++) for (var j = 0; j < groups[i].subs.length; j++) for (var k = 0; k < groups[i].subs[j].alarms.length; k++) if (groups[i].subs[j].alarms[k].id === id) return { g: groups[i], s: groups[i].subs[j], a: groups[i].subs[j].alarms[k] };
+    return null;
+  }
+  function applyEvents() {
+    var ev = []; try { ev = JSON.parse(nat('drainEvents', '[]')); } catch (e) { }
+    ev.forEach(function (e) {
+      var f = findAlarm(e.aid); if (!f) return;
+      var txt;
+      if (e.a === 'done') { txt = (f.a.type === 'km' ? 'Hecho: cambio realizado' : (f.g.id === 'g1' ? 'Tomé' : 'Hecho')) + (e.n ? ' (pospuesto ' + e.n + (e.n === 1 ? ' vez' : ' veces') + ')' : ''); if (f.a.type === 'km') f.a.on = false; }
+      else if (e.a === 'skip') txt = 'Omití';
+      else if (e.a === 'later') { txt = 'Pospuse la revisión'; if (e.next) f.a.nextCheck = e.next; }
+      else if (e.a === 'missed') { txt = 'No respondí'; if (e.next) f.a.nextCheck = e.next; }
+      else return;
+      f.s.history.unshift({ t: fmtStamp(e.t), a: txt, n: f.a.title });
+    });
+  }
+  function autoTerminate() {
+    var now = Date.now();
+    groups.forEach(function (g) { var ch = false; g.subs.forEach(function (s) {
+      if (!s.active) return;
+      var any = false, ended = false;
+      s.alarms.forEach(function (a) {
+        if (a.type === 'every' && a.on && a.durDays > 0 && now >= a.created + a.durDays * 86400000) { a.on = false; ended = true; }
+        if (a.on) any = true;
+      });
+      if (ended && !any) { s.active = false; s.history.unshift({ t: fmtStamp(now), a: 'Terminó el tratamiento', n: s.name }); ch = true; }
+    }); if (ch) g.subs.sort(function (p, q) { return (q.active ? 1 : 0) - (p.active ? 1 : 0); }); });
+  }
+  function refreshPerm() { try { S.perm = JSON.parse(nat('perm', 'null')); } catch (e) { S.perm = null; } }
+  window.__resume = function () { applyEvents(); autoTerminate(); persist(); refreshPerm(); render(); };
+  window.__back = function () {
+    if (S.help) { S.help = false; render(); return true; }
+    if (S.quick) { S.quick = null; render(); return true; }
+    if (S.edit) { S.edit = null; render(); return true; }
+    if (S.view === 'sub') { S.view = 'group'; render(); return true; }
+    if (S.view === 'group' || S.view === 'newgroup') { S.view = 'home'; S.ordG = false; render(); return true; }
+    return false;
+  };
+
+  function mins(a) { var t = a.type === 'fixed' ? a.time : a.type === 'every' ? a.start : '99:99'; return t || '99:99'; }
+  function sortAlarms(s) { s.alarms.sort(function (p, q) { return mins(p) < mins(q) ? -1 : mins(p) > mins(q) ? 1 : 0; }); }
+  function moveIn(list, id, dir, ok) {
+    var idx = []; list.forEach(function (x, i) { if (ok(x)) idx.push(i); });
+    var p = -1; idx.forEach(function (i, k) { if (list[i].id === id) p = k; });
+    var q = p + dir; if (p < 0 || q < 0 || q >= idx.length) return;
+    var t = list[idx[p]]; list[idx[p]] = list[idx[q]]; list[idx[q]] = t;
+  }
+  function toast(t) { S.toast = t; render(); setTimeout(function () { S.toast = ''; render(); }, 1800); }
+  
+
+  function setField(path, v, num) {
+    var p = path.split('.'), k = p[1];
+    if (num) v = Number(v) || 0;
+    var g = G(S.gid), s = g && SB(g, S.sid);
+    if (p[0] === 'g') g[k] = v;
+    else if (p[0] === 's') s[k] = v;
+    else if (p[0] === 'e') S.edit.a[k] = v;
+    else if (p[0] === 'ns') S.newSub[k] = v;
+    else if (p[0] === 'ng') S.newGroup[k] = v;
+  }
+  document.addEventListener('input', function (e) { var f = e.target.dataset && e.target.dataset.f; if (!f) return; setField(f, e.target.value, e.target.dataset.n); save(); });
+  document.addEventListener('change', function (e) { var f = e.target.dataset && e.target.dataset.f; if (!f) return; setField(f, e.target.value, e.target.dataset.n); persist(); if (e.target.dataset.r || f === 'ng.sound') render(); });
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-a]'); if (!el) return;
+    var a = el.dataset.a, d = el.dataset, g = G(S.gid), s = g && SB(g, S.sid);
+    if (a === 'togSub' || a === 'togA') e.stopPropagation();
+    switch (a) {
+      case 'noop': return;
+      case 'help': S.help = true; break;
+      case 'closeHelp': S.help = false; break;
+      case 'ordG': S.ordG = !S.ordG; break;
+      case 'ordS': S.ordS = !S.ordS; break;
+      case 'gUp': moveIn(groups, d.gid, -1, function (x) { return !x.hidden; }); break;
+      case 'gDown': moveIn(groups, d.gid, 1, function (x) { return !x.hidden; }); break;
+      case 'gHide': G(d.gid).hidden = true; break;
+      case 'gShow': G(d.gid).hidden = false; break;
+      case 'togHidden': S.showHidden = !S.showHidden; break;
+      case 'sUp': moveIn(g.subs, d.sid, -1, function (x) { return x.active; }); break;
+      case 'sDown': moveIn(g.subs, d.sid, 1, function (x) { return x.active; }); break;
+      case 'openQ': S.quick = { gid: d.gid, sid: d.sid, aid: d.aid }; break;
+      case 'closeQ': S.quick = null; break;
+      case 'qTog': { var qq = qFind(); qq.a.on = !qq.a.on; if (qq.a.on) arm(qq.a); break; }
+      case 'qEdit': { var q2 = qFind(); S.gid = q2.g.id; S.sid = q2.s.id; S.edit = { aid: q2.a.id, a: JSON.parse(JSON.stringify(q2.a)) }; S.quick = null; break; }
+      case 'qSub': { var q3 = qFind(); S.gid = q3.g.id; S.sid = q3.s.id; S.view = 'sub'; S.tab = 'avisos'; S.quick = null; break; }
+      case 'home': S.view = 'home'; S.newSub = null; S.ordG = false; break;
+      case 'openG': S.view = 'group'; S.gid = d.gid; S.showDone = false; S.ordS = false; break;
+      case 'backG': S.view = 'group'; break;
+      case 'openS': S.view = 'sub'; S.sid = d.sid; S.tab = 'avisos'; break;
+      case 'tab': S.tab = d.v; break;
+      case 'togDone': S.showDone = !S.showDone; break;
+      case 'togSub': { var x = SB(g, d.sid); x.active = !x.active; if (!x.active) { x.alarms.forEach(function (q) { q.on = false; }); S.toast = ''; } else x.alarms.forEach(function (q) { q.on = true; arm(q); }); g.subs.sort(function (p, q) { return (q.active ? 1 : 0) - (p.active ? 1 : 0); }); break; }
+      case 'togSubIn': s.active = !s.active; s.alarms.forEach(function (q) { q.on = s.active; if (s.active) arm(q); }); g.subs.sort(function (p, q) { return (q.active ? 1 : 0) - (p.active ? 1 : 0); }); break;
+      case 'togA': { var al2 = s.alarms.filter(function (q) { return q.id === d.aid; })[0]; al2.on = !al2.on; if (al2.on) arm(al2); break; }
+      case 'addSub': S.newSub = { name: '', person: '' }; break;
+      case 'cancelSub': S.newSub = null; break;
+      case 'saveSub': if (!S.newSub.name.trim()) { toast('Escribe un nombre'); return; } g.subs.unshift(sub({ name: S.newSub.name.trim(), person: S.newSub.person.trim() })); S.newSub = null; break;
+      case 'newG': S.view = 'newgroup'; S.newGroup = { name: '', icon: ICONS[10], color: COLORS[1], sound: '' }; break;
+      case 'pickIcon': S.newGroup.icon = d.v; break;
+      case 'pickColor': S.newGroup.color = d.v; break;
+      case 'saveG': if (!S.newGroup.name.trim()) { toast('Escribe un nombre para el grupo'); return; } var ng = { id: nid(), name: S.newGroup.name.trim(), icon: S.newGroup.icon, color: S.newGroup.color, sound: S.newGroup.sound, custom: true, subs: [] }; groups.push(ng); S.gid = ng.id; S.view = 'group'; break;
+      case 'delG': groups = groups.filter(function (q) { return q.id !== g.id; }); S.view = 'home'; break;
+      case 'addA': S.edit = { aid: null, a: al({ title: '' }) }; break;
+      case 'editA': { var cur = s.alarms.filter(function (q) { return q.id === d.aid; })[0]; S.edit = { aid: cur.id, a: JSON.parse(JSON.stringify(cur)) }; break; }
+      case 'day': { var i = Number(d.v), ix = S.edit.a.days.indexOf(i); if (ix >= 0) S.edit.a.days.splice(ix, 1); else S.edit.a.days.push(i); break; }
+      case 'cancelA': S.edit = null; break;
+      case 'saveA': { var ea = S.edit.a; if (!ea.title.trim()) { toast('Escribe un título'); return; }
+        if (S.edit.aid) { var old = findAlarm(S.edit.aid).a; if (ea.type === 'every' && (old.type !== 'every' || old.every !== ea.every || old.start !== ea.start || old.durDays !== ea.durDays)) ea.created = Date.now(); if (ea.type === 'km' && (old.type !== 'km' || old.checkMonths !== ea.checkMonths || !old.nextCheck)) ea.nextCheck = monthsFrom(Date.now(), ea.checkMonths); s.alarms = s.alarms.map(function (q) { return q.id === S.edit.aid ? ea : q; }); }
+        else { arm(ea); s.alarms.push(ea); }
+        sortAlarms(s); S.edit = null; break; }
+      case 'delA': s.alarms = s.alarms.filter(function (q) { return q.id !== S.edit.aid; }); S.edit = null; break;
+      case 'exp': exportTxt(); return;
+      case 'test': if (A) { nat('test'); toast('Sonará en 10 segundos. Puedes apagar la pantalla.'); } else toast('Solo funciona en la app Android'); return;
+      case 'permNotif': nat('openNotif'); return;
+      case 'permFsi': nat('openFsi'); return;
+    }
+    persist(); render();
+  });
+
+  applyEvents(); autoTerminate(); persist(); refreshPerm(); render();
+})();
+</script>
+</body>
+</html>
