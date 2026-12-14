@@ -47,6 +47,12 @@ public class MainActivity extends Activity implements Runnable {
 
   void schedule() {
     try {
+      if (Build.VERSION.SDK_INT >= 31 && !am().canScheduleExactAlarms()) {
+        p.edit().clear().putString("error", "Falta el permiso 'Alarmas y recordatorios'. Actívalo en la pantalla que se abrió y vuelve a tocar Activar.").commit();
+        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + getPackageName())));
+        render();
+        return;
+      }
       double m = 10; try { m = Double.parseDouble(min.getText().toString().replace(',', '.')); } catch (Exception e) {}
       if (m < 0.5) m = 0.5;
       long t = System.currentTimeMillis() + (long) (m * 60000);
