@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de alarma</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#1b1b22;color:#eee;margin:0;padding:18px;max-width:480px}
+h1{font-size:20px}label{display:block;margin:12px 0 4px}
+input[type=number]{font-size:22px;width:90px;padding:6px;border-radius:8px;border:0}
+button{font-size:18px;padding:14px;border-radius:12px;border:0;margin:6px 0;width:100%;background:#f0a33c;color:#222;font-weight:600}
+button.sec{background:#444;color:#eee}
+#estado{font-size:26px;margin:16px 0;font-variant-numeric:tabular-nums}
+#informe{background:#2a2a35;border-radius:10px;padding:12px;line-height:1.5;white-space:pre-line}
+small{opacity:.7}
+</style></head><body>
+<h1>⏰ Prueba de alarma</h1>
+<label for="min">Minutos hasta que suene</label>
+<input id="min" type="number" value="10" min="0.5" step="0.5">
+<label><input id="keep" type="checkbox"> Modo B: mantener la página activa con un audio silencioso</label>
+<button id="go">Activar alarma</button>
+<div id="estado">Sin alarma</div>
+<button id="off" class="sec">Apagar alarma</button>
+<button id="reset" class="sec">Borrar prueba</button>
+<div id="informe"></div>
+<p><small>Activa, apaga la pantalla y espera. Al volver, abre esta página: te dirá a qué hora la detectó.</small></p>
+<script src="app.js"></script>
+</body></html>
