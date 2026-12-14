@@ -18,8 +18,15 @@ public class MainActivity extends Activity implements Runnable {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
-    setShowWhenLocked(true); setTurnScreenOn(true);
     p = getSharedPreferences("a", 0);
+    final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+    Thread.setDefaultUncaughtExceptionHandler((th, e) -> {
+      java.io.StringWriter sw = new java.io.StringWriter();
+      e.printStackTrace(new java.io.PrintWriter(sw));
+      p.edit().putString("crash", sw.toString()).commit();
+      if (old != null) old.uncaughtException(th, e);
+    });
+    try { setShowWhenLocked(true); setTurnScreenOn(true); } catch (Throwable e) { p.edit().putString("error", "pantalla: " + e).apply(); }
     LinearLayout l = new LinearLayout(this);
     l.setOrientation(LinearLayout.VERTICAL); l.setPadding(40, 60, 40, 40);
     TextView t = new TextView(this); t.setText("⏰ Alarma de prueba (APK)"); t.setTextSize(22); l.addView(t);
@@ -39,14 +46,23 @@ public class MainActivity extends Activity implements Runnable {
   PendingIntent pi() { return PendingIntent.getBroadcast(this, 1, new Intent(this, AlarmReceiver.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT); }
 
   void schedule() {
-    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
-      requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
-    double m = 10; try { m = Double.parseDouble(min.getText().toString()); } catch (Exception e) {}
-    if (m < 0.5) m = 0.5;
-    long t = System.currentTimeMillis() + (long) (m * 60000);
-    PendingIntent show = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-    am().setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi());
-    p.edit().clear().putLong("target", t).apply();
+    try {
+      double m = 10; try { m = Double.parseDouble(min.getText().toString().replace(',', '.')); } catch (Exception e) {}
+      if (m < 0.5) m = 0.5;
+      long t = System.currentTimeMillis() + (long) (m * 60000);
+      PendingIntent show = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+      am().setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi());
+      p.edit().clear().putLong("target", t).commit();
+      render();
+    } catch (Throwable e) {
+      p.edit().putString("error", "programar: " + e).commit();
+      render();
+      return;
+    }
+    try {
+      if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+    } catch (Throwable e) { p.edit().putString("error", "permiso: " + e).commit(); render(); }
   }
 
   String hora(long ms) { return new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date(ms)); }
@@ -58,7 +74,9 @@ public class MainActivity extends Activity implements Runnable {
     else if (f == 0) { long left = Math.max(0, t - System.currentTimeMillis()) / 1000; s = "Debe sonar a las " + hora(t) + "\nFalta " + left / 60 + " min " + left % 60 + " s"; }
     else { long d = (f - t) / 1000; s = "Debía sonar: " + hora(t) + "\nEl sistema la disparó: " + hora(f) + "\nDiferencia: " + d + " s"; }
     String err = p.getString("error", null);
-    if (err != null) s += "\nError de sonido: " + err;
+    if (err != null) s += "\nError: " + err;
+    String crash = p.getString("crash", null);
+    if (crash != null) s += "\n\nCIERRE ANTERIOR:\n" + crash.substring(0, Math.min(700, crash.length()));
     info.setText(s);
   }
 
